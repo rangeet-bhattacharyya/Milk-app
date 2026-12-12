@@ -734,6 +734,11 @@
         if (day === 6) return 2;
         return 1;
       }
+      function getTypicalDahi400ForDate(dateStr) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const day = new Date(y, m - 1, d).getDay(); // 0=Sun
+        return day === 0 ? 0 : 1;
+      }
 
       function getDayInfo(dateStr) {
         const [y, m, d] = dateStr.split('-').map(Number);
@@ -741,9 +746,9 @@
         const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
         const dow = dt.getDay();
         const name = dayNames[dow];
-        if (dow === 0) return { name, dow, rule: 'No Sunday Delivery (0 Milk)', badgeClass: 'bg-rose-50 text-rose-700 border border-rose-200' };
-        if (dow === 6) return { name, dow, rule: 'Typical: 2 Milk Packets', badgeClass: 'bg-sky-50 text-sky-700 border border-sky-200' };
-        return { name, dow, rule: 'Typical: 1 Milk Packet', badgeClass: 'bg-slate-100 text-slate-700 border border-slate-200' };
+        if (dow === 0) return { name, dow, rule: 'No Sunday Delivery (0)', badgeClass: 'bg-rose-50 text-rose-700 border border-rose-200' };
+        if (dow === 6) return { name, dow, rule: 'Typical: 2 Milk · 1×400g Dahi', badgeClass: 'bg-sky-50 text-sky-700 border border-sky-200' };
+        return { name, dow, rule: 'Typical: 1 Milk · 1×400g Dahi', badgeClass: 'bg-slate-100 text-slate-700 border border-slate-200' };
       }
 
       function getRatesForDate(dateStr) {
@@ -1293,8 +1298,9 @@
       document.getElementById('apply-typical-btn').addEventListener('click', () => {
         const cur = getEntry(selectedDate);
         const typicalMilk = getTypicalMilkForDate(selectedDate);
-        setEntry(selectedDate, { ...cur, milk: typicalMilk });
-        showToast(`Applied typical milk (${typicalMilk} pkt)`);
+        const typicalDahi400 = getTypicalDahi400ForDate(selectedDate);
+        setEntry(selectedDate, { ...cur, milk: typicalMilk, g400: typicalDahi400 });
+        showToast(`Applied typical (${typicalMilk} Milk, ${typicalDahi400}×400g Dahi)`);
       });
 
       document.querySelectorAll('.milk-quick-btn').forEach(btn => {
@@ -1422,7 +1428,7 @@
                 state.logs[dateStr] = {
                   milk: getTypicalMilkForDate(dateStr),
                   g200: 0,
-                  g400: 0,
+                  g400: getTypicalDahi400ForDate(dateStr),
                   kg1: 0,
                   pg200: 0,
                   pg400: 0,
